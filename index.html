@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather App 🌤️</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --yellow: #e9c46a;
+            --teal: #2a9d8f;
+            --indigo: #264653;
+            --red: #e76f51;
+            --light: #f4f9f8;
+        }
+
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background: var(--indigo);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 60px 24px;
+            color: white;
+        }
+
+        h1 {
+            font-family: 'Space Mono', monospace;
+            font-size: 1.6rem;
+            color: var(--yellow);
+            margin-bottom: 48px;
+        }
+
+        .subtitle {
+            color: #8aa5b0;
+            font-size: 0.9rem;
+            margin-bottom: 40px;
+        }
+
+        /* SEARCH */
+        .search {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+            max-width: 500px;
+            margin-bottom: 40px;
+        }
+
+        .search-box input {
+            flex: 1;
+            padding: 14px 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.08);
+            color: white;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1rem;
+            outline: none;
+            transition: border 0.2s;
+        }
+
+        .search-box input::placeholder { color: #8aa5b0; }
+        .search-box input:focus { border-color: var(--yellow); }
+
+        .search-box button {
+            padding: 14px 24px;
+            background: var(--yellow);
+            color: var(--indigo);
+            border: none;
+            border-radius: 12px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .search-box button:hover {
+            background: #ddb84f;
+            transform: translateY(-1px);
+        }
+
+        /* WEATHER CARD */
+        .weather-card {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 40px;
+            width: 100%;
+            max-width: 500px;
+            display: none;
+            text-align: center;
+        }
+
+        .weather-card.visible { display: block; }
+
+        .city-name {
+            font-family: 'Space Mono', monospace;
+            font-size: 1.6rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .country {
+            color: #8aa5b0;
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+        }
+
+        .weather-icon {
+            font-size: 5rem;
+            margin-bottom: 16px;
+            display: block;
+        }
+
+        .temperature {
+            font-family: 'Space Mono', monospace;
+            font-size: 4rem;
+            font-weight: 700;
+            color: var(--yellow);
+            margin-bottom: 8px;
+        }
+
+        .description {
+            font-size: 1.1rem;
+            color: #cdd6e0;
+            text-transform: capitalize;
+            margin-bottom: 32px;
+        }
+
+        /* DETAILS GRID */
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .detail-item {
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 14px;
+            padding: 16px 12px;
+        }
+
+        .detail-label {
+            font-size: 0.72rem;
+            color: #8aa5b0;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 6px;
+        }
+
+        .detail-value {
+            font-family: 'Space Mono', monospace;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: white;
+        }
+
+        /* FORECAST */
+        .forecast-title {
+            font-family: 'Spce Mono', monospace;
+            font-size: 0.85rem;
+            color: #8aa5b0;
+            text-align: left;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.05rem;
+        }
+
+        .forecast-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+        }
+
+        .forecast-item {
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 12px;
+            padding: 12px 8px;
+            text-align: center;
+        }
+
+        .forecast-day {
+            font-size: 0.75rem;
+            color: #8aa5b0;
+            margin-bottom: 6px;
+        }
+
+        .forecast-icon { font-size: 1.4rem; margin-bottom: 6px; }
+
+        .forecast-temp {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--yellow);
+        }
+
+        /* ERROR */
+        .error {
+            background: rgba(231, 111, 81, 0.2);
+            border: 1px solid var(--red);
+            border-radius: 12px;
+            padding: 16px 24px;
+            color: #f4a261;
+            font-size: 0.95rem;
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+            display: none;
+        }
+
+        .error.visible { display: block; }
+
+        /* LOADING */
+        .loading {
+            color: #8aa5b0;
+            font-size: 0.95rem;
+            display: none;
+        }
+
+        .loading.visible { display: block; }
+
+        /* RESPONSIVE */
+        @media (max-width: 400px) {
+            .details-grid { grid-template-columns: repeat(2, 1fr); }
+            .forecast-grid { grid-template-columns: repeat(3, 1fr); }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>// weather.dev</h1>
+    <p class="subtitle">search any city in the world</p>
+
+    <div class="search-box">
+        <input type="text" id="city-input" placeholder="Enter a city..."/>
+        <button onclick="getWeather()">Search</button>
+    </div>
+
+    <p class="loading" id="loading">Fetching weather data...</p>
+    <div class="error" id="error">City not found. Please try again.</div>
+
+    <div class="weather-card" id="weather-card">
+        <div class="city-name" id="city-name"></div>
+        <div class="country" id="country"></div>
+        <div class="weather-icon" id="weather-icon"></div>
+        <div class="temperature" id="temperature"></div>
+        <div class="description" id="description"></div>
+
+        <div class="details-grid">
+            <div class="detail-item">
+                <div class="detail-item">Feels like</div>
+                <div class="detail-value" id="feels-like"></div>
+            </div>
+            <div class="detail-item">
+                <div class="detail-label">Humidity</div>
+                <div class="detail-value" id="humidity"></div>
+            </div>
+            <div class="detail-item">
+                <div class="detail-label">Wind</div>
+                <div class="detail-value" id="wind"></div>
+            </div>
+        </div>
+
+        <div class="forecast-title">5-day forecast</div>
+        <div class="forecast-grid" id="forecast-grid"></div>
+    </div>
+
+    <script>
+        const API_KEY= '148f9c0e88e685101f996a870efd6c29';
+
+        // Map weather condition codes to emojis
+        // OpenWeatherMap returns a code like "01d" (clear day), "10d" (rain), etc.
+        function getEmoji(icon) {
+            const map = {
+                '01d': '☀️', // clear day
+                '01n': '🌙', // clear night
+                '02d': '⛅', // few clouds day
+                '02n': '☁️', // few clouds night
+                '03d': '☁️', // scattered clouds
+                '03n': '☁️',
+                '04d': '☁️', // broken clouds
+                '04n': '☁️',
+                '09d': '🌧️', // shower rain
+                '09n': '🌧️',
+                '10d': '🌦️', // rain day
+                '10n': '🌧️', // rain night
+                '11d': '⛈️', // thunderstorm
+                '11n': '⛈️',
+                '13d': '❄️', // snow
+                '13n': '❄️',
+                '50d': '🌫️', // mist
+                '50n': '🌫️'
+            }
+            return map[icon] || '🌤️';
+        }
+
+        // Get day name from a timestamp
+        // OpenWeatherMap gives us Unix timestamps, this converts them to "Mon", "Tue", etc.
+        function getDayName(timestamp) {
+            const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+            return days[new Date(timestamp * 1000).getDay()];
+        }
+
+        // Main funtion - called when user clicks "Search"
+        async function getWeather() {
+            const city = document.getElementById('city-input').value.trim();
+            if (!city) return;
+
+            // Show loading, hide previous results
+            document.getElementById('loading').classList.add('visible');
+            document.getElementById('error').classList.remove('visible');
+            document.getElementById('weather-card').classList.remove('visible');
+
+            try {
+                // Step 1: fetch current weatjer
+                // We call the OpenWeatherMap API with the city name, our key, and units=metri for Celsius
+                const weatherRes = await fetch(
+                    `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${API_KEY}&units=metric`
+                );
+
+                // If city is not found, API returns status 404
+                if (!weatherRes.ok) throw new Error('City not found');
+
+                const weather = await weatherRes.json();
+
+                // Step 2: fetch 5-day forecast
+                const forecastRes = await fetch(
+                    `https://api.openweathermap.org/data/2.5/forecast?q=${city}&appid=${API_KEY}&units=metric`
+                );
+                const forecast = await forecastRes.json();
+
+                // Step 3: display the data
+                displayWeather(weather, forecast);
+
+            } catch (err) {
+                document.getElementById('error').classList.add('visible');
+            } finally {
+                document.getElementById('loading').classList.remove('visible');
+            }
+        }
+
+        function displayWeather(weather, forecast) {
+            // Fill in current weather
+            document.getElementById('city-name').textContent = weather.name;
+            document.getElementById('country').textContent = weather.sys.country;
+            document.getElementById('weather-icon').textContent = getEmoji(weather.weather[0].icon);
+            document.getElementById('temperature').textContent = `${Math.round(weather.main.temp)}°C`;
+            document.getElementById('description').textContent = weather.weather[0].description;
+            document.getElementById('feels-like').textContent = `${Math.round(weather.main.feels_like)}°C`;
+            document.getElementById('humidity').textContent = `${weather.main.humidity}%`;
+            document.getElementById('wind').textContent = `${Math.round(weather.wind.speed)} m/s`;
+
+            // Build 5-day forecast
+            // The forecast API returns data every 3 hours - we pick one entry per day at noon
+            const dailyForecasts = forecast.list
+                .filter(item => item.dt_txt.includes('12:00:00'))
+                .slice(0, 5);
+
+                document.getElementById('forecast-grid').innerHTML = dailyForecasts.map(item => `
+                    <div class="forecast-item">
+                        <div class="forecast-day">${getDayName(item.dt)}</div>
+                        <div class="forecast-icon">${getEmoji(item.weather[0].icon)}</div>
+                        <div class="forecast-temp">${Math.round(item.main.temp)}°C</div>
+                    </div>
+                `).join('');
+
+                // Show the card
+                document.getElementById('weather-card').classList.add('visible');
+        }
+
+        // Allow pressing Enter to search
+        document.getElementById('city-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') getWeather();
+        });
+    </script>
+
+
+</body>
+</html>
